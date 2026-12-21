@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>A tiny quiz for Bhawana</title>
+<meta name="claude:search" content="A cute quiz page for Bhawana that opens with a heart. Each no answer bubbles away, and finishing releases hearts and flowers.">
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Lora&display=swap" rel="stylesheet">
+<style>
+:root{--sky:#2b2350;--paper:#fff6f3;--ink:#3a2440;--rose:#d6336c;--text:#ffe9ef;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--sky:#17122e;color-scheme:dark}}
+:root[data-theme="dark"]{--sky:#17122e;color-scheme:dark}
+html,body{height:100%;margin:0}
+body{background:var(--sky);color:var(--text);font-family:Lora,Georgia,serif;display:grid;place-items:center;text-align:center;overflow-x:hidden}
+main{padding:24px;width:min(100%,420px);box-sizing:border-box}
+h1{font:700 2.6rem/1.2 'Dancing Script',cursive;margin:0 0 16px}
+button{font:1rem Lora,Georgia,serif;border-radius:40px;border:2px solid var(--rose);padding:12px 26px;margin:6px;cursor:pointer;background:var(--rose);color:#fff}
+button.quiet{background:transparent;color:var(--ink)}
+button:focus-visible{outline:3px solid #ffc857;outline-offset:3px}
+#seal{font-size:2rem;width:84px;height:84px;padding:0;border-radius:50%}
+.env{background:linear-gradient(160deg,#f7a1bd 49.5%,#ee86a8 50%);border-radius:12px;height:210px;display:grid;place-items:center;margin:20px 0}
+.letter{background:var(--paper);color:var(--ink);border-radius:8px;padding:28px 22px;line-height:1.7}
+.letter h1{color:var(--rose)}
+[hidden]{display:none!important}
+.h{position:fixed;bottom:-40px;pointer-events:none;animation:up 4s ease-in forwards}
+@keyframes up{to{transform:translateY(-115vh) rotate(40deg);opacity:0}}
+.pop{animation:pop .6s forwards;border-radius:50%}
+@keyframes pop{60%{transform:translateY(-30px) scale(1.4);opacity:.6}to{transform:translateY(-50px) scale(0);opacity:0}}
+.spin{animation:spin .6s forwards}
+@keyframes spin{to{transform:rotate(720deg) scale(0);opacity:0}}
+button{position:relative;z-index:1;transition:transform .5s cubic-bezier(.3,1.8,.5,1)}
+.left{animation:bubble .9s forwards}
+@keyframes bubble{30%{scale:1.3}50%{scale:.9}75%{scale:1.6;opacity:.7}to{scale:0;opacity:0}}
+.fall{animation:fall .8s ease-in forwards}
+@keyframes fall{to{transform:translateY(160px) rotate(60deg);opacity:0}}
+.fly{animation:fly 1s ease-in forwards}
+@keyframes fly{30%{transform:translate(20px,-30px) rotate(-15deg)}60%{transform:translate(60px,-10px) rotate(15deg)}to{transform:translate(160px,-150px) scale(.2);opacity:0}}
+</style>
+</head>
+<body>
+<main>
+<section id="a">
+<h1>Bhawana, I made you a tiny quiz</h1>
+<div class="env"><button id="seal" aria-label="Open the letter">♥</button></div>
+<p>Tap the heart to start.</p>
+</section>
+<section id="b" class="letter" hidden>
+<h1 id="title"></h1>
+<p id="msg" aria-live="polite"></p>
+<div id="btns"></div>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const Q=[['Do you like cute surprises?','Yes, I do','Not really','✨','spun away into stardust'],
+['Did you smile today?','A little','Nope','🎈','flew off with the balloons'],
+['Are sweet things the best?','Of course','I like bitter','🍬','turned into candy'],
+['Can I try to make you smile more often?','Okay, you can','Hmm, never','🦋','became butterflies']];
+let n=0;
+function show(){
+const [q,y,no,icon,bye]=Q[n];$('title').textContent='Question '+(n+1);$('msg').textContent=q;
+const a=document.createElement('button'),b=document.createElement('button');
+a.textContent=y;b.textContent=no;b.className='quiet';
+a.onclick=()=>{++n<Q.length?show():finish()};
+let t=0,r;
+b.onclick=()=>{const W=[['Wheee 🌀','So dizzy 😵‍💫','Tiny me 🤏'],['Boing! 🐰','Hehe, missed 🐥','Hop hop 🐸','Bubbly me 🫧','Last jump 🎀'],['Oopsie 🍭','Jelly wobble 🍮','Too sweet 🍩'],['Flutter 🦋','Catch me 🌸','Bye soon 🌷']][n];
+if(t<W.length){r=r||b.getBoundingClientRect();const x=()=>12+Math.random()*(innerWidth-r.width-60)-r.left,y=()=>12+Math.random()*(innerHeight-r.height-24)-r.top;
+b.style.transform=[()=>`rotate(${360*(t+1)}deg) scale(${1-.12*(t+1)})`,()=>`translate(${x()}px,${y()}px)`,()=>`translate(${t%2?-60:20}px,${[90,-80,120][t]}px)`,()=>`translate(${x()}px,${y()}px) rotate(${t%2?-20:20}deg)`][n]();
+b.textContent=W[t++];b.animate([[{filter:'hue-rotate(0deg)'},{filter:'hue-rotate(360deg)'}],[{scale:'1'},{scale:'1.3 .7'},{scale:'.8 1.25'},{scale:'1'}],[{scale:'1'},{scale:'1.5 .6'},{scale:'.7 1.4'},{scale:'1.2 .85'},{scale:'1'}],[{scale:'1'},{scale:'.4 1'},{scale:'1'},{scale:'.4 1'},{scale:'1'}]][n],600);burst([['✨','💫'],['🫧','💗'],['🍬','🍭'],['🦋','🌸']][n],8);return}b.disabled=true;b.classList.add(['spin','left','fall','fly'][n]);burst([icon],14);setTimeout(()=>{b.remove();$('msg').textContent=q+' (Oops, that answer '+bye+' '+icon+')'},1000)};
+$('btns').replaceChildren(a,b);
+}
+function burst(c,k){for(let i=0;i<k;i++){const s=document.createElement('span');s.className='h';s.textContent=c[i%c.length];s.style.cssText=`left:${Math.random()*95}vw;font-size:${16+Math.random()*24}px;color:#ff6b9d;animation-delay:${Math.random()}s`;document.body.appendChild(s);setTimeout(()=>s.remove(),5500)}}
+function finish(){$('title').textContent='Full marks, Bhawana!';$('msg').textContent='You passed with full marks. You are now officially the happiest girl. These flowers are for you 💐';const f=document.createElement('div');f.textContent='🌷🌹🌻🌸🌺';f.style.fontSize='2.4rem';$('btns').after(f);$('btns').replaceChildren();burst(['♥','💖','🌸','🌷'],60)}
+$('seal').onclick=()=>{$('a').hidden=true;$('b').hidden=false;show()};
+</script>
+</body>
+</html>
